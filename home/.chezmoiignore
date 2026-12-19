@@ -5,3 +5,12 @@
 # fish が自動で書き換えるファイル
 .config/fish/fish_variables
 .config/fish/fish_variables*
+
+# Fisher が入れるファイル (fish_plugins から再現できる)
+.config/fish/functions/fisher.fish
+.config/fish/functions/_tide*
+.config/fish/functions/tide*
+.config/fish/functions/fish_prompt.fish
+.config/fish/functions/fish_mode_prompt.fish
+.config/fish/conf.d/_tide_init.fish
+.config/fish/completions/

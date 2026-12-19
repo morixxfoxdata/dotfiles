@@ -24,7 +24,6 @@ end
 # ---------------------------------------------------------------
 set -g fish_greeting  # 起動時のあいさつを出さない
 
-starship init fish | source
 zoxide init fish | source
 mise activate fish | source
 direnv hook fish | source
