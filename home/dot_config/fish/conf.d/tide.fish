@@ -24,4 +24,8 @@ set -g tide_git_upstream_color 000000
 set -g tide_pwd_bg_color 444444
 set -g tide_left_prompt_suffix 
 set -g tide_right_prompt_prefix 
-set -g tide_prompt_add_newline_before false
+
+# 作業ディレクトリに関係なく表示される Google Cloud のプロジェクト ID を隠す
+if status is-interactive; and contains gcloud $tide_right_prompt_items
+    set -g tide_right_prompt_items (string match -v gcloud -- $tide_right_prompt_items)
+end
