@@ -19,7 +19,7 @@ jobs:
           persist-credentials: false
 
       - name: Install check dependencies
-        run: brew install chezmoi fish gitleaks
+        run: brew install chezmoi fish gitleaks neovim
 
       - name: Scan dotfile sources for secrets
         run: gitleaks dir --redact home

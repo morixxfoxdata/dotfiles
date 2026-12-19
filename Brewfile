@@ -42,6 +42,7 @@ brew "vim"
 brew "yazi"
 
 # 検索・表示
+brew "fd"
 brew "ripgrep"
 brew "eza"
 brew "tree"

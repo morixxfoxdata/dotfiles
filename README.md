@@ -77,6 +77,7 @@ mise current
 | Tide の色と右プロンプト | [tide.fish](home/dot_config/fish/conf.d/tide.fish) | `chezmoi apply` 後に新しい fish を開く |
 | Fisher のプラグイン | [fish_plugins](home/dot_config/fish/fish_plugins) | 変更後の `chezmoi apply` で [Fisher を更新](home/run_onchange_after_install-fisher-plugins.sh.tmpl) |
 | zsh の PATH とプラグイン | [.zshenv](home/dot_zshenv)・[.zprofile](home/dot_zprofile)・[.zshrc](home/dot_zshrc)・[.zlogin](home/dot_zlogin) | `chezmoi apply` 後に新しい zsh を開く |
+| Neovim | [init.lua](home/dot_config/nvim/init.lua)・[プラグイン](home/dot_config/nvim/lua/personal/plugins.lua)・[言語設定](home/dot_config/nvim/lua/personal/lsp.lua) | `chezmoi apply ~/.config/nvim` 後に Neovim を起動し直す |
 
 開発ツールはプロジェクトごとの mise 設定を優先する。AWS CLI は通常 Homebrew 版を使う。Homebrew の依存関係として入る Node.js と、開発に使う mise 版は共存する。バージョンの確認には各プロジェクトで `mise current` と `node --version` を使う。
 
@@ -84,7 +85,7 @@ mise current
 
 [GitHub Actions](.github/workflows/check.yml) は `chezmoi`・`main` への push と `main` 向けのプルリクエストで macOS 上の検証を行う。
 
-- `bash tests/check.sh` は、2つのホスト名で設定をそれぞれ一時ディレクトリに適用し、`chezmoi verify` と配布内容の比較を行う。ダミーファイルで Git・GitHub CLI・Claude Code のローカル設定や認証情報が除外されることも確認する。シェルの構文を検査し、Fisher のインストールは実行しない。
+- `bash tests/check.sh` は、2つのホスト名で設定をそれぞれ一時ディレクトリに適用し、`chezmoi verify` と配布内容の比較を行う。ダミーファイルで Git・GitHub CLI・Claude Code のローカル設定や認証情報が除外されることも確認する。シェルと Lua の構文、Neovim のプラグイン一覧とロックファイルの対応も検査する。外部プラグインはインストールしない。
 - `gitleaks dir --redact home` で配布元に秘密情報が含まれていないか検査する。手元でこの検査を行う場合は `brew install gitleaks` で導入できる。
 
 ## ターミナルとエディタ
@@ -92,9 +93,21 @@ mise current
 - [Ghostty](home/dot_config/ghostty/config) は Solarized Dark - Vivid と PlemolJP Console NF を使用。fish の右プロンプトには Google Cloud のプロジェクト ID を表示しない。Tide の形は `tide configure` で選ぶ。
 - fish では Space または Enter で略語を展開する。`gs` は `git status --short --branch`、`gcm` はコミットメッセージ入力、`v` は Neovim、`r` は fish の再起動。全件は `abbr --show` で確認できる。
 - zsh のプロンプトは [Starship](home/dot_config/starship.toml)。fish と zsh のどちらでも Ctrl+R で fzf の履歴検索を開ける。対話シェルでは mise を有効化し、非対話シェルでは mise の shims を使う。
-- [Neovim](home/dot_config/nvim/) は LazyVim を使用。プラグイン設定は [lua/plugins/](home/dot_config/nvim/lua/plugins/) に置く。LaTeX のプレビューには VimTeX と Skim を使う。
 - [AeroSpace](home/dot_config/aerospace/aerospace.toml) は Option + H/J/K/L でフォーカス移動、Shift を加えるとウィンドウ移動。[Karabiner-Elements](home/dot_config/private_karabiner/private_karabiner.json) は左右の ⌘ の単押しで英数・かなを切り替える。
 - [GitHub CLI](home/dot_config/private_gh/config.yml) の `gh co` は `gh pr checkout` の別名。[Rex](home/dot_config/rex/init.lua) と Karabiner-Elements のアプリ本体は別途導入する。
+
+## Neovim
+
+プロジェクトのディレクトリで `nvim`（fish では `v`）を起動する。`;f` でファイルを探し、`;r` で全文検索、`sf` で Oil を開く。`:NvimKeys` で [日本語のキー早見表](home/dot_config/nvim/KEYS.md) を別タブに開ける。`:q` で元の画面に戻る。
+
+**Git のファイル履歴は `Space dh`。** `Space gh` と `Space gs` はステージ内容を変更する。
+
+[takuya さんの公開設定](https://github.com/craftzdog/dotfiles/tree/0b1dd406ac45abe255adc0624133387b2a608880/dot_config/nvim) から、配色（Solarized Osaka Vivid）、キー操作、検索、Git 表示などを読み込む。Neovim 0.12 以降の `vim.pack` で管理し、[プラグインのリビジョン](home/dot_config/nvim/nvim-pack-lock.json) を固定している。Copilot は導入しない。
+
+- **初回起動**　GitHub からプラグインを取得する。必要に応じてインストールを承認し、Mason と Tree-sitter の処理が終わるまで待つ。事前に `mise install` で Node.js を用意する。言語ツールの状況は `:Mason` で確認できる。
+- **Python・JSON**　Pyright で型を検査する。JSON には jsonls と SchemaStore を使う。
+- **LaTeX**　VimTeX、texlab、Skim を使う。TeX 環境と `latexmk` は別途用意する。`Space ll` でコンパイルを開始・停止し、`Space lv` で PDF を表示する。
+- **更新**　`:lua vim.pack.update()` で差分を確認し、更新する場合は `:w` で確定する。動作確認後、`chezmoi re-add ~/.config/nvim/nvim-pack-lock.json` で配布元にも反映し、Git の差分を確認する。上流の設定自体を更新する際は [plugins.lua](home/dot_config/nvim/lua/personal/plugins.lua) の固定コミットも見直す。
 
 ## Claude Code
 

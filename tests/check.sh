@@ -50,6 +50,9 @@ for host in macbook renamed-macbook; do
 done
 
 diff -qr "$tmp/macbook" "$tmp/renamed-macbook"
+echo "Checking Neovim configuration"
+nvim --headless -u NONE -i NONE -n -l tests/nvim.lua "$tmp/macbook/.config/nvim"
+
 echo "Checking shell syntax"
 for file in "$tmp/macbook"/.z{shenv,profile,shrc,login}; do
     zsh -fn "$file"
