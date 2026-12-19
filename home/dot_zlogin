@@ -1,0 +1,4 @@
+# zsh -lc では path_helper と brew shellenv の後に mise を優先する
+if [[ ! -o interactive && -x /opt/homebrew/bin/mise && -d $HOME/.local/share/mise/shims ]]; then
+  export PATH="$HOME/.local/share/mise/shims:$PATH"
+fi

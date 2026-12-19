@@ -7,8 +7,8 @@
 # PATH・環境変数 (非対話シェルでも必要なもの)
 # ---------------------------------------------------------------
 /opt/homebrew/bin/brew shellenv fish | source
-fish_add_path -gP /opt/homebrew/opt/rustup/bin   # Homebrew の rustup は keg-only
 fish_add_path -gP ~/.cargo/bin                   # cargo install したもの
+fish_add_path -gmP /opt/homebrew/opt/rustup/bin  # 親シェルから継承した場合も Homebrew 版を優先
 fish_add_path -gP ~/.npm-global/bin              # npm -g (prefix は ~/.npmrc)
 fish_add_path -gP ~/.local/bin                   # uv tool, Claude Code, Codex など
 
@@ -16,6 +16,8 @@ set -gx EDITOR nvim
 set -gx CLAUDE_CODE_DISABLE_AGENT_VIEW 1
 
 if not status is-interactive
+    # 対話シェルの mise activate を通らないスクリプト用
+    fish_add_path -gmP ~/.local/share/mise/shims
     return
 end
 

@@ -49,13 +49,10 @@ in
     lazygit
     yazi
     uv
-    mise
     neovim
     starship
-    nodejs
     typescript-language-server
     google-cloud-sdk
-    rustup
     eza
     btop
     nvtop
@@ -69,6 +66,11 @@ in
     hunk
     herdr
     arto.packages.${system}.default
+  ] ++ lib.optionals (config.hostSpec.hostName != "mbp") [
+    # MacBook Pro では mise と rustup は Homebrew、Node.js は mise で管理する
+    mise
+    rustup
+    nodejs
   ];
 
   home.sessionVariables = {

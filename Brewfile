@@ -11,7 +11,6 @@
 # ---------------------------------------------------------------
 tap "anthropics/tap"
 tap "arto-app/tap"
-tap "hashicorp/tap"
 tap "morixxfoxdata/tap"
 tap "nikitabobko/tap"
 
@@ -52,7 +51,7 @@ brew "poppler" # pdftotext など (Nix では poppler-utils)
 # 言語・ランタイム
 brew "mise"
 brew "uv"
-brew "node" # Nix は 24 系、Homebrew は最新系が入る
+# 開発用の Node.js は mise で管理。下記の依存として Homebrew 版も入る
 brew "typescript-language-server"
 # rustup は keg-only。PATH に "$(brew --prefix rustup)/bin" を足す必要がある
 brew "rustup"
@@ -68,7 +67,7 @@ cask "arto-app/tap/arto"
 # ---------------------------------------------------------------
 
 # CLI
-brew "awscli"
+brew "awscli" # プロジェクトに mise の指定がある場合はそちらを優先
 brew "bash"
 brew "chezmoi"
 brew "cocoapods"
@@ -81,10 +80,8 @@ brew "fish"
 brew "fresh-editor"
 brew "gcc"
 brew "handbrake"
-brew "hashicorp/tap/terraform"
 brew "libomp"
 brew "morixxfoxdata/tap/disk-analyzer"
-brew "openjdk"
 brew "postgresql@14"
 brew "vim"
 brew "watchman"

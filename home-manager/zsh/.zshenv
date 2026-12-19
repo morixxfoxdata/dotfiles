@@ -22,12 +22,12 @@ _pkg_path_front() {
       ;;
     brew)
       export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
-      # Homebrew の rustup は bin が PATH に入らない (keg-only) ので個別に足す
-      if [ -d /opt/homebrew/opt/rustup/bin ]; then
-        export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
-      fi
       ;;
   esac
+  # Nix から rustup だけ移行した場合も Homebrew の cargo・rustc を使う
+  if [[ -d /opt/homebrew/opt/rustup/bin && ( $DOTFILES_PKG == brew || ! -x $HOME/.nix-profile/bin/rustup ) ]]; then
+    export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
+  fi
 }
 _pkg_path_front
 
@@ -41,4 +41,9 @@ fi
 # CLI は Nix を優先させるため PATH の末尾に置く
 if [ "$DOTFILES_PKG" = nix ] && [ -x /opt/homebrew/bin/brew ]; then
   export PATH="$PATH:/opt/homebrew/bin:/opt/homebrew/sbin"
+fi
+
+# zsh -c でも mise を使う。ログイン時は path_helper 実行後の .zlogin で設定する
+if [[ ! -o interactive && ! -o login && -x /opt/homebrew/bin/mise && -d $HOME/.local/share/mise/shims ]]; then
+  export PATH="$HOME/.local/share/mise/shims:$PATH"
 fi
