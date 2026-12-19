@@ -1,6 +1,7 @@
 { config, lib, pkgs, arto, system, ... }:
 
 let
+  isMbp = config.hostSpec.hostName == "mbp";
   zeno-zsh = pkgs.callPackage ./packages/zeno-zsh.nix {};
   herdr = pkgs.callPackage ./packages/herdr.nix {};
 
@@ -62,28 +63,32 @@ in
     deno
     zsh-autosuggestions
     zsh-syntax-highlighting
-    zeno-zsh
     hunk
-    herdr
-    arto.packages.${system}.default
-  ] ++ lib.optionals (config.hostSpec.hostName != "mbp") [
+  ] ++ lib.optionals (!isMbp) [
     # MacBook Pro では mise と rustup は Homebrew、Node.js は mise で管理する
     mise
     rustup
     nodejs
+
+    # MacBook Pro では使用しない
+    zeno-zsh
+    herdr
+    arto.packages.${system}.default
   ];
 
   home.sessionVariables = {
     EDITOR = "nvim";
   };
 
-  home.activation.herdrPlugins = lib.hm.dag.entryAfter [ "writeBoundary" ] (
-    lib.concatMapStrings (p: ''
-      if ! ${herdr}/bin/herdr plugin list --json 2>/dev/null | grep -q '"plugin_id":"${p.id}"'; then
-        $DRY_RUN_CMD ${herdr}/bin/herdr plugin install ${p.source} --yes \
-          || echo "warning: herdr plugin install ${p.source} failed (offline?)" >&2
-      fi
-    '') herdrPlugins
+  home.activation.herdrPlugins = lib.mkIf (!isMbp) (
+    lib.hm.dag.entryAfter [ "writeBoundary" ] (
+      lib.concatMapStrings (p: ''
+        if ! ${herdr}/bin/herdr plugin list --json 2>/dev/null | grep -q '"plugin_id":"${p.id}"'; then
+          $DRY_RUN_CMD ${herdr}/bin/herdr plugin install ${p.source} --yes \
+            || echo "warning: herdr plugin install ${p.source} failed (offline?)" >&2
+        fi
+      '') herdrPlugins
+    )
   );
 
   programs.home-manager.enable = true;

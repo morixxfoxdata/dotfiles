@@ -10,7 +10,6 @@
 # 公式以外の配布元
 # ---------------------------------------------------------------
 tap "anthropics/tap"
-tap "arto-app/tap"
 tap "morixxfoxdata/tap"
 tap "nikitabobko/tap"
 
@@ -31,13 +30,9 @@ brew "fzf"
 brew "direnv"
 brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
-# zeno.zsh は Homebrew に無い。.zshrc が読む場所へ git clone で入れる:
-#   git clone https://github.com/yuki-yano/zeno.zsh.git ~/.local/share/zeno
-brew "deno" # zeno.zsh の実行に必要
 
 # エディタ・ターミナル
 brew "neovim"
-brew "herdr"
 brew "yazi"
 
 # 検索・表示
@@ -49,6 +44,7 @@ brew "nvtop"
 brew "poppler" # pdftotext など (Nix では poppler-utils)
 
 # 言語・ランタイム
+brew "deno"
 brew "mise"
 brew "uv"
 # 開発用の Node.js は mise で管理。下記の依存として Homebrew 版も入る
@@ -58,9 +54,6 @@ brew "rustup"
 
 # クラウド
 cask "gcloud-cli" # Nix では google-cloud-sdk
-
-# Markdown ビューア
-cask "arto-app/tap/arto"
 
 # ---------------------------------------------------------------
 # すでに Homebrew で入れているもの

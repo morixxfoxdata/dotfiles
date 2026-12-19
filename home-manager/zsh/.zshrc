@@ -8,18 +8,14 @@ case "$DOTFILES_PKG" in
   nix)
     _pkg_share="$HOME/.nix-profile/share"
     _fzf_keys="$_pkg_share/fzf/key-bindings.zsh"
-    _zeno_dir="$_pkg_share/zeno"
     ;;
   brew)
     _pkg_share="/opt/homebrew/share"
     _fzf_keys="/opt/homebrew/opt/fzf/shell/key-bindings.zsh"
-    # zeno.zsh は Homebrew に無いので git clone したものを使う (Brewfile 参照)
-    _zeno_dir="$HOME/.local/share/zeno"
     ;;
   *)
     _pkg_share=""
     _fzf_keys=""
-    _zeno_dir=""
     ;;
 esac
 
@@ -36,20 +32,18 @@ if [ -f "$_fzf_keys" ]; then
   source "$_fzf_keys"
 fi
 
-# Zeno
-# nixpkgs の deno が libsqlite3 を動的リンクするようになり、@db/sqlite が
-# dlopen する prebuilt sqlite とシンボル衝突して zeno-server が SIGSEGV する。
-# deno がリンクしている sqlite を指定して衝突を回避する。
-if command -v deno >/dev/null 2>&1; then
-  _deno_sqlite=$(ldd "$(readlink -f "$(command -v deno)")" 2>/dev/null | awk '/libsqlite3/{print $3}')
-  [ -n "$_deno_sqlite" ] && export DENO_SQLITE_PATH="$_deno_sqlite"
-  unset _deno_sqlite
-fi
-if [ -f "$_zeno_dir/zeno.zsh" ]; then
+# Zeno を Nix で導入しているホストのみ
+if [[ $DOTFILES_PKG == nix && -f "$_pkg_share/zeno/zeno.zsh" ]]; then
+  # deno と @db/sqlite のシンボル衝突による zeno-server のクラッシュを防ぐ。
+  if command -v deno >/dev/null 2>&1 && command -v ldd >/dev/null 2>&1; then
+    _deno_sqlite=$(ldd "$(readlink -f "$(command -v deno)")" 2>/dev/null | awk '/libsqlite3/{print $3}')
+    [ -n "$_deno_sqlite" ] && export DENO_SQLITE_PATH="$_deno_sqlite"
+    unset _deno_sqlite
+  fi
   # 親シェルから古い store path の ZENO_ROOT を継承すると home-manager switch 後も
   # 旧版の zeno が使われ続けるため、常に現在の置き場所を指すように上書きする。
-  export ZENO_ROOT="$(readlink -f "$_zeno_dir")"
-  source "$_zeno_dir/zeno.zsh"
+  export ZENO_ROOT="$(readlink -f "$_pkg_share/zeno")"
+  source "$_pkg_share/zeno/zeno.zsh"
   if [[ -n $ZENO_LOADED ]]; then
     bindkey ' '  zeno-auto-snippet
     bindkey '^m' zeno-auto-snippet-and-accept-line
@@ -61,7 +55,7 @@ if [ -f "$_zeno_dir/zeno.zsh" ]; then
   fi
 fi
 
-unset _pkg_share _fzf_keys _zeno_dir
+unset _pkg_share _fzf_keys
 
 # Starship prompt
 eval "$(starship init zsh)"

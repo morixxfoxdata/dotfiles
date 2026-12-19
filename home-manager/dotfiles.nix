@@ -28,9 +28,6 @@ in
     link_force "${dotfilesDir}/zsh/.zshrc" "$HOME/.zshrc"
     link_force "${dotfilesDir}/zsh/.zshenv" "$HOME/.zshenv"
 
-    # Zeno
-    link_force "${dotfilesDir}/zeno/config.yml" "$HOME/.config/zeno/config.yml"
-
     # GitHub CLI
     link_force "${dotfilesDir}/gh/config.yml" "$HOME/.config/gh/config.yml"
 
@@ -41,9 +38,12 @@ in
     link_force "${dotfilesDir}/claude/hooks" "$HOME/.claude/hooks"
     link_force "${dotfilesDir}/claude/skills" "$HOME/.claude/skills"
 
-    # Herdr
+    ${lib.optionalString (config.hostSpec.hostName != "mbp") ''
+    # Zeno / Herdr
+    link_force "${dotfilesDir}/zeno/config.yml" "$HOME/.config/zeno/config.yml"
     link_force "${dotfilesDir}/herdr/config.toml" "$HOME/.config/herdr/config.toml"
     link_force "${dotfilesDir}/herdr/scripts" "$HOME/.config/herdr/scripts"
+    ''}
 
     ${lib.optionalString isDarwin ''
     # macOS only
