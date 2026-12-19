@@ -1,14 +1,39 @@
+# CLI ツールを PATH の先頭へ (入手元 nix / brew は .zshenv で決めている)。
+# .zshenv の後に /etc/zprofile (path_helper) や /etc/zshrc が PATH を並べ替えるため、
+# 以降の starship / zoxide / mise などが正しい入手元から起動するよう、最初にやり直す。
+_pkg_path_front
+
+# 入手元ごとのファイルの置き場所
+case "$DOTFILES_PKG" in
+  nix)
+    _pkg_share="$HOME/.nix-profile/share"
+    _fzf_keys="$_pkg_share/fzf/key-bindings.zsh"
+    _zeno_dir="$_pkg_share/zeno"
+    ;;
+  brew)
+    _pkg_share="/opt/homebrew/share"
+    _fzf_keys="/opt/homebrew/opt/fzf/shell/key-bindings.zsh"
+    # zeno.zsh は Homebrew に無いので git clone したものを使う (Brewfile 参照)
+    _zeno_dir="$HOME/.local/share/zeno"
+    ;;
+  *)
+    _pkg_share=""
+    _fzf_keys=""
+    _zeno_dir=""
+    ;;
+esac
+
 # Zsh plugins
-if [ -f "$HOME/.nix-profile/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ]; then
-  source "$HOME/.nix-profile/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+if [ -f "$_pkg_share/zsh-autosuggestions/zsh-autosuggestions.zsh" ]; then
+  source "$_pkg_share/zsh-autosuggestions/zsh-autosuggestions.zsh"
 fi
-if [ -f "$HOME/.nix-profile/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]; then
-  source "$HOME/.nix-profile/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+if [ -f "$_pkg_share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]; then
+  source "$_pkg_share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 fi
 
-# fzf 
-if [ -f "$HOME/.nix-profile/share/fzf/key-bindings.zsh" ]; then
-  source "$HOME/.nix-profile/share/fzf/key-bindings.zsh"
+# fzf
+if [ -f "$_fzf_keys" ]; then
+  source "$_fzf_keys"
 fi
 
 # Zeno
@@ -20,11 +45,11 @@ if command -v deno >/dev/null 2>&1; then
   [ -n "$_deno_sqlite" ] && export DENO_SQLITE_PATH="$_deno_sqlite"
   unset _deno_sqlite
 fi
-if [ -f "$HOME/.nix-profile/share/zeno/zeno.zsh" ]; then
+if [ -f "$_zeno_dir/zeno.zsh" ]; then
   # 親シェルから古い store path の ZENO_ROOT を継承すると home-manager switch 後も
-  # 旧版の zeno が使われ続けるため、常に現在のプロファイルを指すように上書きする。
-  export ZENO_ROOT="$(readlink -f "$HOME/.nix-profile/share/zeno")"
-  source "$HOME/.nix-profile/share/zeno/zeno.zsh"
+  # 旧版の zeno が使われ続けるため、常に現在の置き場所を指すように上書きする。
+  export ZENO_ROOT="$(readlink -f "$_zeno_dir")"
+  source "$_zeno_dir/zeno.zsh"
   if [[ -n $ZENO_LOADED ]]; then
     bindkey ' '  zeno-auto-snippet
     bindkey '^m' zeno-auto-snippet-and-accept-line
@@ -35,6 +60,8 @@ if [ -f "$HOME/.nix-profile/share/zeno/zeno.zsh" ]; then
     bindkey '^x^z' zeno-toggle-auto-snippet
   fi
 fi
+
+unset _pkg_share _fzf_keys _zeno_dir
 
 # Starship prompt
 eval "$(starship init zsh)"
@@ -49,8 +76,8 @@ eval "$(zoxide init zsh)"
 eval "$(mise activate zsh)"
 export PATH="$HOME/.local/bin:$PATH"
 
-# macOS の /etc/zprofile (path_helper) が .zshenv の後に /usr/bin 等を前に並べ替えるため、Nix を再度先頭へ
-export PATH="$HOME/.nix-profile/bin:$PATH"
+# ここまでに足された ~/.local/bin などより、入手元 (nix / brew) の bin を優先させる
+_pkg_path_front
 typeset -U path
 
 # npm global (prefix is set in ~/.npmrc)
@@ -62,3 +89,9 @@ export PATH="/home/komori/.local/bin:$PATH"
 
 # claude code
 export CLAUDE_CODE_DISABLE_AGENT_VIEW=1
+
+eval "$(direnv hook zsh)"
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/norikikomori/.local/bin:$PATH"

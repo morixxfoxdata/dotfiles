@@ -53,6 +53,7 @@ in
     neovim
     starship
     nodejs
+    typescript-language-server
     google-cloud-sdk
     rustup
     eza
@@ -84,4 +85,9 @@ in
   );
 
   programs.home-manager.enable = true;
+
+  programs.direnv = {
+      enable = true;
+      nix-direnv.enable = true;
+    };
 }
