@@ -1,6 +1,6 @@
 # Brewfile: この Mac に入れるツールの一覧
 #
-# 使い方 (このディレクトリで実行):
+# このディレクトリで実行する
 #   brew bundle --no-upgrade   未導入のものだけ入れる
 #   brew bundle                未導入のものを入れ、導入済みのものは更新する
 #   brew bundle check          すべて入っているか確認する
@@ -14,7 +14,7 @@ tap "morixxfoxdata/tap"
 tap "nikitabobko/tap"
 
 # ---------------------------------------------------------------
-# Nix (home-manager/home.nix) から移す CLI
+# CLI と開発ツール
 # ---------------------------------------------------------------
 
 # Git
@@ -23,16 +23,22 @@ brew "gh"
 brew "lazygit"
 brew "hunk"
 
-# シェル
+# シェル・ターミナル
+brew "bash"
+brew "fish"
 brew "starship"
 brew "zoxide"
 brew "fzf"
 brew "direnv"
 brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
+brew "zellij"
 
-# エディタ・ターミナル
+# エディタ・ファイル管理
+brew "chezmoi"
+brew "fresh-editor"
 brew "neovim"
+brew "vim"
 brew "yazi"
 
 # 検索・表示
@@ -41,7 +47,7 @@ brew "eza"
 brew "tree"
 brew "btop"
 brew "nvtop"
-brew "poppler" # pdftotext など (Nix では poppler-utils)
+brew "poppler" # pdftotext など
 
 # 言語・ランタイム
 brew "deno"
@@ -52,36 +58,32 @@ brew "typescript-language-server"
 # rustup は keg-only。PATH に "$(brew --prefix rustup)/bin" を足す必要がある
 brew "rustup"
 
-# クラウド
-cask "gcloud-cli" # Nix では google-cloud-sdk
-
-# ---------------------------------------------------------------
-# すでに Homebrew で入れているもの
-# ---------------------------------------------------------------
-
-# CLI
-brew "awscli" # プロジェクトに mise の指定がある場合はそちらを優先
-brew "bash"
-brew "chezmoi"
+# ビルド・開発支援
 brew "cocoapods"
+brew "gcc"
+brew "libomp"
+brew "watchman"
+brew "xcodegen"
+
+# クラウド・データベース
+brew "awscli" # プロジェクトに mise の指定がある場合はそちらを優先
+cask "gcloud-cli"
+brew "postgresql@14"
+
+# 画像・動画
 brew "dcraw"
-brew "ddrescue"
 brew "exiftool"
 brew "ffmpeg"
 brew "ffmpeg@6"
-brew "fish"
-brew "fresh-editor"
-brew "gcc"
 brew "handbrake"
-brew "libomp"
-brew "morixxfoxdata/tap/disk-analyzer"
-brew "postgresql@14"
-brew "vim"
-brew "watchman"
-brew "xcodegen"
-brew "zellij"
 
+# ディスク管理
+brew "ddrescue"
+brew "morixxfoxdata/tap/disk-analyzer"
+
+# ---------------------------------------------------------------
 # GUI アプリ・フォント
+# ---------------------------------------------------------------
 cask "anthropics/tap/ant"
 cask "aquaskk"
 cask "font-ipaexfont"

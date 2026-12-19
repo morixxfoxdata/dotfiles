@@ -3,6 +3,10 @@
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
   },
   "includeCoAuthoredBy": false,
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
   "permissions": {
     "allow": [
       "Bash(uv run *)",
@@ -18,7 +22,8 @@
       "Read(id_rsa*)",
       "Read(id_ed25519*)",
       "Edit(.env*)",
-      "Read(~/.ssh/**)"
+      "Read(~/.ssh/**)",
+      "Bash(ssh-keygen -y *)"
     ],
     "ask": [
       "Bash(rm *)",
@@ -26,25 +31,15 @@
     ],
     "defaultMode": "auto"
   },
+  "model": "opus",
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "*",
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$HOME/.claude/hooks/herdr-agent-state.sh\" session",
-            "timeout": 10
-          }
-        ]
-      },
-      {
-        "matcher": "^(startup|resume|clear|compact|fork)$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"$HOME/.claude/hooks/herdr-agent-state.sh\" session",
-            "timeout": 10
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'",
+            "timeout": 5
           }
         ]
       }
@@ -80,7 +75,11 @@
     "claude-md-management@claude-plugins-official": true,
     "codex@openai-codex": true,
     "frontend-design@claude-plugins-official": true,
-    "yomiyasu@yomiyasu": true
+    "swift-lsp@claude-plugins-official": true,
+    "typescript-lsp@claude-plugins-official": true,
+    "playwright@claude-plugins-official": true,
+    "yomiyasu@yomiyasu": true,
+    "pstack@cursor-plugins": true
   },
   "extraKnownMarketplaces": {
     "openai-codex": {
@@ -93,6 +92,12 @@
       "source": {
         "source": "github",
         "repo": "nanaism/yomiyasu"
+      }
+    },
+    "cursor-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "cursor/plugins"
       }
     }
   },

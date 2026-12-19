@@ -19,5 +19,4 @@ When creating PRs:
 2. Use `git diff [base-branch]...HEAD` to see all changes
 3. Draft comprehensive PR summary
 4. Include test plan with TODOs
-5. Push with `-u` flag if new branch 
-
+5. Push with `-u` flag if new branch

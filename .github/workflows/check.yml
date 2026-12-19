@@ -2,20 +2,27 @@ name: Check
 
 on:
   push:
-    branches: [main]
+    branches: [main, chezmoi]
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      - uses: DeterminateSystems/nix-installer-action@main
+      - name: Install check dependencies
+        run: brew install chezmoi fish gitleaks
 
-      - name: Validate flake
-        run: nix flake check --all-systems
+      - name: Scan dotfile sources for secrets
+        run: gitleaks dir --redact home
 
-      - name: Evaluate home configuration (gansan)
-        run: nix eval .#homeConfigurations.gansan.activationPackage
+      - name: Check dotfiles
+        run: bash tests/check.sh

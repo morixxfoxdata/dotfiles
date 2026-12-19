@@ -7,20 +7,13 @@
 .config/git/work.inc
 .config/gh/hosts.yml
 
-# これらは MacBook Pro だけ chezmoi で管理する
-{{ if ne .chezmoi.hostname "NorikinoMacBook-Pro" }}
-.gitconfig
-.config/git
-.config/nvim
-.config/aerospace
-.config/karabiner
-.config/gh
-.claude
-.zshenv
-.zprofile
-.zshrc
-.zlogin
-{{ end }}
+# Claude Code の認証・ローカル設定と、別途導入・同期されるスキル
+.claude/.credentials.json
+.claude/settings.local.json
+.claude/skills/.trash
+.claude/skills/codebase-memory
+.claude/skills/rex
+.claude/skills/synced
 
 # fish が自動で書き換えるファイル
 .config/fish/fish_variables
