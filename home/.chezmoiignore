@@ -1,3 +1,7 @@
 # chezmoi が ~ に反映しないもの
 # アプリが自動で書き換えるファイルは、ここに足すか、そもそも home/ に入れない
 .DS_Store
+
+# fish が自動で書き換えるファイル
+.config/fish/fish_variables
+.config/fish/fish_variables*
