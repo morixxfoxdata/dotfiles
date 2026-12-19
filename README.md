@@ -13,10 +13,10 @@ Apple Silicon の **MacBook Pro 1台**を対象にした開発環境。Ghostty �
 
 Apple Silicon Mac で Git と Homebrew（`/opt/homebrew`）を用意する。`git --version` と `brew --version` が実行できることを確認し、既存の設定を退避する。Mac の名前は自由に設定できる。
 
-すでに `~/dotfiles` がある場合はクローンを省き、リポジトリ内で `git branch --show-current` が `chezmoi` であることを確認する。
+初回は次のコマンドで既定の `main` ブランチを取得する。すでに `~/dotfiles` がある場合はクローンを省き、そのディレクトリで `git branch --show-current` が `main` を返すことを確認する。
 
 ```sh
-git clone --branch chezmoi https://github.com/morixxfoxdata/dotfiles.git ~/dotfiles
+git clone https://github.com/morixxfoxdata/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 ```
 
