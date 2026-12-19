@@ -1,0 +1,21 @@
+# zsh -c や SSH のコマンドでも使う。外部コマンドは起動しない。
+export EDITOR=nvim
+typeset -U path PATH
+
+_dotfiles_path() {
+  path=(
+    "$HOME/.local/bin"
+    "$HOME/.npm-global/bin"
+    /opt/homebrew/opt/rustup/bin
+    /opt/homebrew/bin
+    /opt/homebrew/sbin
+    "$HOME/.cargo/bin"
+    "${path[@]}"
+  )
+
+  # 対話時は .zshrc の mise activate に任せる
+  if [[ ! -o interactive && -x /opt/homebrew/bin/mise && -d $HOME/.local/share/mise/shims ]]; then
+    path=("$HOME/.local/share/mise/shims" "${path[@]}")
+  fi
+}
+_dotfiles_path

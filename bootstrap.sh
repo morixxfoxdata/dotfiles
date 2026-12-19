@@ -40,10 +40,10 @@ clone_repo() {
   # SSH が使えるなら SSH でクローン
   if ssh -T git@github.com 2>&1 | grep -q "successfully authenticated"; then
     info "Cloning via SSH..."
-    git clone "$REPO_SSH" "$DOTFILES_DIR"
+    git clone "$@" "$REPO_SSH" "$DOTFILES_DIR"
   else
     info "Cloning via HTTPS..."
-    git clone "$REPO_URL" "$DOTFILES_DIR"
+    git clone "$@" "$REPO_URL" "$DOTFILES_DIR"
   fi
 }
 
@@ -61,9 +61,6 @@ main() {
   os=$(detect_os)
   info "Detected OS: $os"
 
-  install_nix
-  clone_repo
-
   # ホスト名を引数から取得、なければ対話的に選択
   if [ $# -ge 1 ]; then
     hostname="$1"
@@ -74,7 +71,19 @@ main() {
     hostname="${hostname:-$(hostname -s)}"
   fi
 
-  apply_config "$hostname"
+  if [ "$hostname" = NorikinoMacBook-Pro ]; then
+    [ "$(hostname -s)" = "$hostname" ] || error "Run the MacBook Pro setup on the target host."
+    [ -x /opt/homebrew/bin/brew ] || error "Install Homebrew first."
+    clone_repo --branch chezmoi
+    [ -f "$DOTFILES_DIR/Brewfile" ] && [ -f "$DOTFILES_DIR/.chezmoiroot" ] \
+      || error "Check out the chezmoi branch in $DOTFILES_DIR first."
+    /opt/homebrew/bin/brew bundle --no-upgrade --file="$DOTFILES_DIR/Brewfile"
+    /opt/homebrew/bin/chezmoi --source "$DOTFILES_DIR" apply
+  else
+    install_nix
+    clone_repo
+    apply_config "$hostname"
+  fi
   info "Done! Open a new terminal to use the new configuration."
 }
 

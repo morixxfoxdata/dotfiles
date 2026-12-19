@@ -91,10 +91,10 @@ in
     )
   );
 
-  programs.home-manager.enable = true;
+  programs.home-manager.enable = !isMbp;
 
   programs.direnv = {
-      enable = true;
-      nix-direnv.enable = true;
-    };
+    enable = !isMbp;
+    nix-direnv.enable = !isMbp;
+  };
 }

@@ -5,7 +5,8 @@ let
   isDarwin = config.hostSpec.isDarwin;
 in
 {
-  home.activation.linkDotfiles = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+  # MacBook Pro は chezmoi が管理するため、既存のファイルを置き換えない
+  home.activation.linkDotfiles = lib.mkIf (config.hostSpec.hostName != "mbp") (lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     link_force() {
       local src=$1
       local dst=$2
@@ -24,10 +25,6 @@ in
     # Starship
     link_force "${dotfilesDir}/starship/starship.toml" "$HOME/.config/starship.toml"
 
-    # Zsh
-    link_force "${dotfilesDir}/zsh/.zshrc" "$HOME/.zshrc"
-    link_force "${dotfilesDir}/zsh/.zshenv" "$HOME/.zshenv"
-
     # GitHub CLI
     link_force "${dotfilesDir}/gh/config.yml" "$HOME/.config/gh/config.yml"
 
@@ -38,12 +35,14 @@ in
     link_force "${dotfilesDir}/claude/hooks" "$HOME/.claude/hooks"
     link_force "${dotfilesDir}/claude/skills" "$HOME/.claude/skills"
 
-    ${lib.optionalString (config.hostSpec.hostName != "mbp") ''
+    # Zsh
+    link_force "${dotfilesDir}/zsh/.zshrc" "$HOME/.zshrc"
+    link_force "${dotfilesDir}/zsh/.zshenv" "$HOME/.zshenv"
+
     # Zeno / Herdr
     link_force "${dotfilesDir}/zeno/config.yml" "$HOME/.config/zeno/config.yml"
     link_force "${dotfilesDir}/herdr/config.toml" "$HOME/.config/herdr/config.toml"
     link_force "${dotfilesDir}/herdr/scripts" "$HOME/.config/herdr/scripts"
-    ''}
 
     ${lib.optionalString isDarwin ''
     # macOS only
@@ -56,5 +55,5 @@ in
     # Ghostty
     link_force "${dotfilesDir}/ghostty/config" "$HOME/.config/ghostty/config"
     ''}
-  '';
+  '');
 }

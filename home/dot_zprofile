@@ -1,0 +1,4 @@
+# ログイン時に Homebrew の環境変数と補完の検索先を設定する
+if [[ -x /opt/homebrew/bin/brew ]]; then
+  eval "$(/opt/homebrew/bin/brew shellenv zsh)"
+fi
